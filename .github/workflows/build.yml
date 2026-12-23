@@ -62,7 +62,7 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "chore: refresh pj-prompt $(date -u +%F)"
+            git commit -m "chore: refresh pj-prompt $(node -e 'process.stdout.write(new Date(Date.now()+8*3600e3).toISOString().slice(0,10))')"
             git push || (git pull --rebase && git push)
           fi
 
@@ -74,7 +74,7 @@ jobs:
           VER=$(node -p "require('./dist/manifest.json').upstream.version")
           HASH=$(node -p "require('./dist/manifest.json').shortHash")
           TAG="$TAG_INPUT"
-          if [ -z "$TAG" ]; then TAG="daily-$(date -u +%Y%m%d)"; fi
+          if [ -z "$TAG" ]; then TAG="daily-$(node -e 'process.stdout.write(new Date(Date.now()+8*3600e3).toISOString().slice(0,10).replace(/-/g,""))')"; fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VER" >> "$GITHUB_OUTPUT"
           echo "hash=$HASH" >> "$GITHUB_OUTPUT"
