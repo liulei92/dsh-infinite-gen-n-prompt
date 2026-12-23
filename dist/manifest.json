@@ -3,7 +3,7 @@
   "upstream": {
     "repo": "Minglink/dsh-infinite-gen-n",
     "ref": "main",
-    "version": "3.1.7"
+    "version": "3.1.6"
   },
   "variant": "bai",
   "shortHash": "18a08cab",
