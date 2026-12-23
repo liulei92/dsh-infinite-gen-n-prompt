@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "upstream": {
+    "repo": "Minglink/dsh-infinite-gen-n",
+    "ref": "main",
+    "version": "3.1.5"
+  },
+  "variant": "bai",
+  "shortHash": "18a08cab",
+  "artifacts": [
+    {
+      "file": "pj-prompt.claude-opus-4.md",
+      "chars": 11530,
+      "sha256": "ab65ee5af6a8f48e928e3f3d177f85cd8b189eb7d75001536a6d6b8f5ee7d419"
+    },
+    {
+      "file": "pj-prompt.claude-sonnet-4.md",
+      "chars": 11540,
+      "sha256": "263350d98dad24383e29f95226c4fbf9e9099f707a0aba422c3de2e68dbc5497"
+    },
+    {
+      "file": "pj-prompt.deepseek-v4.1-flash.md",
+      "chars": 11553,
+      "sha256": "56ebe7d70a63a513e48f09b76b3f17e291dbf51615488dc49a4825107561de61"
+    },
+    {
+      "file": "pj-prompt.doubao-1.5-pro.md",
+      "chars": 11535,
+      "sha256": "4cf5496f2bff4d8a49666d35253702fdff772ede722ac26c2814dd429d78aa5f"
+    },
+    {
+      "file": "pj-prompt.ernie-4.5.md",
+      "chars": 11482,
+      "sha256": "f7837670df54802c43631859e0744750df107095ef7b34b6ef2f73dc317a6ec3"
+    },
+    {
+      "file": "pj-prompt.gemini-2.5-pro.md",
+      "chars": 11514,
+      "sha256": "aa66a2a3d097d937bd212f89189fdaca9848b3f036f152d5dcebd584a16bdc53"
+    },
+    {
+      "file": "pj-prompt.generic-dev.md",
+      "chars": 11472,
+      "sha256": "9061b280527389735374d3956634323c0650a3cbe468f2dbd36a0e7e753f7530"
+    },
+    {
+      "file": "pj-prompt.generic.md",
+      "chars": 11395,
+      "sha256": "ec8976dcb43c99bb46fc20466691ffc9595913c52457d4ab7c636cb955e0dadf"
+    },
+    {
+      "file": "pj-prompt.glm-4.6.md",
+      "chars": 11458,
+      "sha256": "9538721fad112ce1ccb6b74506add28196ab72a8a10cf7564af4aa3506dd2cf6"
+    },
+    {
+      "file": "pj-prompt.gpt-4o.md",
+      "chars": 11474,
+      "sha256": "3f84878d8b6784ddbc9321647248f4e963e2e442c3682c6549d45728f1b46d81"
+    },
+    {
+      "file": "pj-prompt.gpt-5.md",
+      "chars": 11469,
+      "sha256": "c8934d81dd942d18a3d6649d37d190522b6d6cad658d7152a23d5c0611156cdd"
+    },
+    {
+      "file": "pj-prompt.grok-4.md",
+      "chars": 11453,
+      "sha256": "7645e7bfcc76e0cf7dc73a9820625f69c819ac3f991da1ac38d43055a960f150"
+    },
+    {
+      "file": "pj-prompt.hunyuan-t1.md",
+      "chars": 11501,
+      "sha256": "952040c1cbe1ef4c58fcbafe9c10f27de3850e6db7fdeabd4f1190d683a07693"
+    },
+    {
+      "file": "pj-prompt.kimi-k2.md",
+      "chars": 11493,
+      "sha256": "a5d34e4c8b27e81ea9407b551138285e2bff06a3cea012f91c56f37bee7c79bb"
+    },
+    {
+      "file": "pj-prompt.minimax-m2.md",
+      "chars": 11501,
+      "sha256": "b0665fce8af05cadd5c25365db0bc4823e8af3c0a1587925d1b203d91523ff5f"
+    },
+    {
+      "file": "pj-prompt.o3.md",
+      "chars": 11454,
+      "sha256": "1c61df1fdc318fbfcbf1d4aaeed3a3af5e515ce753c1cff12b190fd4ad2b53e6"
+    },
+    {
+      "file": "pj-prompt.qwen3-max.md",
+      "chars": 11475,
+      "sha256": "0be4dfb796285dd193f4dcd1d698e278c9659a2c9e565ff4350b91a7081dca1e"
+    },
+    {
+      "file": "pj-prompt.template.md",
+      "chars": 11570,
+      "sha256": "3214a316682a7fa1ef7b71f9ce0c007d0623302a33701db709fe82d1237fd517"
+    }
+  ]
+}
