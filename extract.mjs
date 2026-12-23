@@ -16,7 +16,7 @@
 //   --dir <本地 clone 目录>                           离线读本地仓库
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -357,6 +357,26 @@ function loadModels(opts) {
   return list;
 }
 
+async function fetchUpstreamCommit(ref) {
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
+  const headers = { accept: "application/vnd.github+json", "user-agent": "dsh-pj-prompt" };
+  if (token) headers.authorization = `Bearer ${token}`;
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO}/commits/${encodeURIComponent(ref)}`, { headers });
+    if (!res.ok) return null;
+    const j = await res.json();
+    const c = j.commit || {};
+    return {
+      sha: j.sha || null,
+      date: (c.committer && c.committer.date) || null,
+      message: String(c.message || "").split("\n")[0] || null,
+      author: (c.author && c.author.name) || null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function buildMerged(opts) {
   const variant = VARIANTS[opts.variant];
   if (!variant) fail(`未知变体 ${opts.variant}，可选：${Object.keys(VARIANTS).join(" / ")}`);
@@ -380,12 +400,20 @@ async function buildMerged(opts) {
   const merged = parts.join("\n\n") + "\n";
   if (merged.length < 2000) fail(`合并结果只有 ${merged.length} 字符，疑似抽取失败`);
 
-  return { merged, version, variant };
+  const commit = opts.dir ? null : await fetchUpstreamCommit(opts.ref);
+  return { merged, version, variant, commit };
 }
 
-function writeAll(opts, merged, version) {
+function writeAll(opts, merged, version, commit) {
   const outDir = resolve(opts.outDir);
   mkdirSync(outDir, { recursive: true });
+  const manifestPath = join(outDir, "manifest.json");
+  let oldManifest = null;
+  try {
+    if (existsSync(manifestPath)) oldManifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  } catch {
+    oldManifest = null;
+  }
 
   const artifacts = [];
   const add = (file, text) => {
@@ -417,21 +445,71 @@ function writeAll(opts, merged, version) {
     shortHash,
     artifacts,
   };
-  writeFileSync(join(outDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n", "utf8");
 
-  console.log(`上游      ${REPO} @ ${opts.dir ? "本地目录" : opts.ref} · v${version}`);
-  console.log(`变体      ${opts.variant}`);
-  console.log(`产物      ${artifacts.length} 份（模板 1 + 通用 2 + 模型 ${models.length}）`);
-  console.log(`短哈希    ${shortHash}`);
-  console.log(`输出目录  ${outDir}`);
+  const oldMap = new Map(((oldManifest && oldManifest.artifacts) || []).map((a) => [a.file, a.sha256]));
+  const newMap = new Map(artifacts.map((a) => [a.file, a.sha256]));
+  const changedFiles = [];
+  const addedFiles = [];
+  const removedFiles = [];
+  for (const [f, h] of newMap) {
+    if (!oldMap.has(f)) addedFiles.push(f);
+    else if (oldMap.get(f) !== h) changedFiles.push(f);
+  }
+  for (const f of oldMap.keys()) if (!newMap.has(f)) removedFiles.push(f);
+  const oldVersion = oldManifest && oldManifest.upstream ? oldManifest.upstream.version : null;
+  const versionChanged = Boolean(oldVersion) && oldVersion !== version;
+  const hasDiff = !oldManifest || versionChanged || changedFiles.length + addedFiles.length + removedFiles.length > 0;
+
+  const lines = [];
+  lines.push("=== pj-prompt 构建结果 ===");
+  lines.push(`上游      ${REPO} @ ${opts.dir ? "本地目录" : opts.ref}`);
+  lines.push(`版本      v${version}${versionChanged ? `（上次 v${oldVersion}）` : ""}`);
+  if (commit) lines.push(`commit    ${commit.sha.slice(0, 7)} · ${commit.date} · ${commit.message}`);
+  lines.push(`变体      ${opts.variant}`);
+  lines.push(`产物      ${artifacts.length} 份（模板 1 + 通用 2 + 模型 ${models.length}）`);
+  lines.push(`短哈希    ${shortHash}${oldManifest ? `（上次 ${oldManifest.shortHash}）` : ""}`);
+  if (!oldManifest) lines.push("对比上次  首次构建");
+  else if (!hasDiff) lines.push("对比上次  无变化");
+  else {
+    lines.push(
+      `对比上次  有变化：${versionChanged ? `上游版本 v${oldVersion} → v${version}；` : ""}修改 ${changedFiles.length} · 新增 ${addedFiles.length} · 删除 ${removedFiles.length}`,
+    );
+    if (changedFiles.length) lines.push(`  修改  ${changedFiles.join(", ")}`);
+    if (addedFiles.length) lines.push(`  新增  ${addedFiles.join(", ")}`);
+    if (removedFiles.length) lines.push(`  删除  ${removedFiles.join(", ")}`);
+  }
+  lines.push(`结论      ${hasDiff ? "有变化 → 继续 commit / 打包 / 发布" : "无变化 → 跳过 commit / 打包 / 发布"}`);
+  lines.push(`输出目录  ${outDir}`);
+  console.log(lines.join("\n"));
+
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const md = [];
+    md.push("### pj-prompt 构建结果", "");
+    md.push(`- 上游：\`${REPO}\` @ \`${opts.dir ? "本地目录" : opts.ref}\` · **v${version}**`);
+    if (commit) md.push(`- 上游 commit：\`${commit.sha.slice(0, 7)}\` · ${commit.date} · ${commit.message}`);
+    md.push(`- 变体：\`${opts.variant}\` · 产物 ${artifacts.length} 份 · shortHash \`${shortHash}\`${oldManifest ? `（上次 \`${oldManifest.shortHash}\`）` : ""}`);
+    if (!oldManifest) md.push("- 对比上次：首次构建");
+    else if (!hasDiff) md.push("- 对比上次：无变化");
+    else {
+      md.push(
+        `- 对比上次：${versionChanged ? `上游版本 v${oldVersion} → v${version}；` : ""}修改 ${changedFiles.length} · 新增 ${addedFiles.length} · 删除 ${removedFiles.length}`,
+      );
+      if (changedFiles.length) md.push(`  - 修改：${changedFiles.map((f) => `\`${f}\``).join("、")}`);
+      if (addedFiles.length) md.push(`  - 新增：${addedFiles.map((f) => `\`${f}\``).join("、")}`);
+      if (removedFiles.length) md.push(`  - 删除：${removedFiles.map((f) => `\`${f}\``).join("、")}`);
+    }
+    md.push(`- 结论：${hasDiff ? "有变化 → 继续 commit / 打包 / 发布" : "无变化 → 跳过 commit / 打包 / 发布"}`);
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, md.join("\n") + "\n", "utf8");
+  }
 }
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const { merged, version, variant } = await buildMerged(opts);
+  const { merged, version, variant, commit } = await buildMerged(opts);
 
   if (opts.all) {
-    writeAll(opts, merged, version);
+    writeAll(opts, merged, version, commit);
     return;
   }
 

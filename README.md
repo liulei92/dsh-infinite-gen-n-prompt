@@ -27,6 +27,7 @@
 - **手动**：Actions → build-pj-prompt → Run workflow，可填 `ref`（上游分支/tag/commit）、`tag`（自定义 release tag，留空 = `daily-YYYYMMDD`）、`force`（勾选则 dist 无变化也发版）
 - **推送**：改 `extract.mjs` / `models.json` / workflow / README 后 push 自动触发
 - **只在 `dist/` 有变化时**提交、打包并发布；上游没变就跳过，不产生空 release。同一天内多次变化会覆盖同一个 `daily-YYYYMMDD` release
+- 每次运行都在日志和 Job Summary 输出构建结果：上游版本 / commit / 产物数 / shortHash（含上次对比）/ 变更文件清单 / 结论
 - 本仓库不提交初始 `dist/`：首次 push 时 CI 生成 `dist/` → 有变化 → 自动提交并发首个 `daily-YYYYMMDD` 版本；之后上游没变就跳过
 
 ## 本地生成
