@@ -1,0 +1,109 @@
+name: build-pj-prompt
+
+on:
+  schedule:
+    # 每天 4 次：UTC 00:17 / 06:17 / 12:17 / 18:17（北京 08:17 / 14:17 / 20:17 / 次日 02:17）
+    - cron: "17 0,6,12,18 * * *"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "上游 ref（分支 / tag / commit），默认 main"
+        required: false
+        default: "main"
+      tag:
+        description: "自定义 release tag（留空 = daily-YYYYMMDD）"
+        required: false
+        default: ""
+      force:
+        description: "强制发版（dist 无变化也打包发布）"
+        required: false
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "extract.mjs"
+      - "models.json"
+      - ".github/workflows/build.yml"
+      - "README.md"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-pj-prompt
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 生成 dist
+        env:
+          REF: ${{ github.event.inputs.ref || 'main' }}
+        run: node extract.mjs --all --out-dir dist --ref "$REF"
+
+      - name: 提交 dist（有变化才提交）
+        id: commit
+        run: |
+          git add -A dist
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "dist 无变化"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: refresh pj-prompt $(date -u +%F)"
+            git push || (git pull --rebase && git push)
+          fi
+
+      - name: 解析 tag
+        id: meta
+        env:
+          TAG_INPUT: ${{ github.event.inputs.tag }}
+        run: |
+          VER=$(node -p "require('./dist/manifest.json').upstream.version")
+          HASH=$(node -p "require('./dist/manifest.json').shortHash")
+          TAG="$TAG_INPUT"
+          if [ -z "$TAG" ]; then TAG="daily-$(date -u +%Y%m%d)"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "hash=$HASH" >> "$GITHUB_OUTPUT"
+          echo "zip=pj-prompt-${TAG}.zip" >> "$GITHUB_OUTPUT"
+          {
+            echo "### pj-prompt build"
+            echo "- upstream: v$VER"
+            echo "- shortHash: $HASH"
+            echo "- tag: $TAG"
+            echo "- dist changed: ${{ steps.commit.outputs.changed }}"
+            echo "- force: ${{ inputs.force }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 打包 zip（dist 目录）
+        if: steps.commit.outputs.changed == 'true' || inputs.force
+        run: |
+          mkdir -p release
+          zip -r -X "release/${{ steps.meta.outputs.zip }}" dist
+
+      - name: 发布 / 更新 Release
+        if: steps.commit.outputs.changed == 'true' || inputs.force
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          ZIP="release/${{ steps.meta.outputs.zip }}"
+          NOTES="upstream v${{ steps.meta.outputs.version }} · shortHash ${{ steps.meta.outputs.hash }} · built $(date -u +%FT%TZ)"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP" --clobber
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" "$ZIP" --title "pj-prompt $TAG" --notes "$NOTES"
+          fi
