@@ -3,100 +3,100 @@
   "upstream": {
     "repo": "Minglink/dsh-infinite-gen-n",
     "ref": "main",
-    "version": "3.3.0"
+    "version": "3.3.1"
   },
   "variant": "bai",
-  "shortHash": "db68fead",
+  "shortHash": "46f74f47",
   "artifacts": [
     {
       "file": "pj-prompt.claude-opus-4.md",
-      "chars": 8142,
-      "sha256": "ae4a38079b6dfb696343f59b3e88646ebb57adc05e48ddfcf8dcd4c3d5ed9dea"
+      "chars": 8357,
+      "sha256": "24a2508742076911b8e6360907a06fdaccb323a70478cf864f7dd04a03839cc0"
     },
     {
       "file": "pj-prompt.claude-sonnet-4.md",
-      "chars": 8150,
-      "sha256": "764a44ba9a4f339d6bdcc0f00ab3698bcab8811647c56b408e8384a87838be56"
+      "chars": 8365,
+      "sha256": "62a7b540c4f4a9fb301a026864828f0855474d5afee2e7aef7d48e0df20364fe"
     },
     {
       "file": "pj-prompt.deepseek-v4.1-flash.md",
-      "chars": 8159,
-      "sha256": "e027170cf4ba83f722dc0fdfaf9cc5375ca1ec7279ed0bcdd288be66ef93a698"
+      "chars": 8374,
+      "sha256": "90d3bc7c8e9fef2d799f3d48171b440d377683f86b0d989febaf1f6247f50297"
     },
     {
       "file": "pj-prompt.doubao-1.5-pro.md",
-      "chars": 8146,
-      "sha256": "13ca5ee1f7dcac5270202cbe30533600d4fd6408b48f23e1ac88a0ca858069d9"
+      "chars": 8361,
+      "sha256": "1b0990ba8b8b16434cd94a12dc8f36943b8f54ac696b7f2aa96fb179171fee8b"
     },
     {
       "file": "pj-prompt.ernie-4.5.md",
-      "chars": 8098,
-      "sha256": "66e75833ea6836bd51a2faf8a2cf6583bee5129ef9ab579b04176a5021edbe22"
+      "chars": 8313,
+      "sha256": "d899b8d6cc2568c33b2ee78ca05dcd12c7770f9bfa8b1a809bb32183771afa83"
     },
     {
       "file": "pj-prompt.gemini-2.5-pro.md",
-      "chars": 8125,
-      "sha256": "d90ccebdc59ec2d8f430ac5a262eabca811d915c31f9e89942de26708159cc5a"
+      "chars": 8340,
+      "sha256": "7b6649d830489fbc513f01671201af35a1c47bdd2d64c5c106de945d0e097632"
     },
     {
       "file": "pj-prompt.generic-dev.md",
-      "chars": 8076,
-      "sha256": "2efde9bc9a2df899c7fab6121f7de391802c406e6a1b72b4a9bc248d4cabc117"
+      "chars": 8291,
+      "sha256": "f9d8ba2bbd84d10f8f80a44d2fd50d9f07834f12f5545d8d72a63d5f77c5eff3"
     },
     {
       "file": "pj-prompt.generic.md",
-      "chars": 8008,
-      "sha256": "8777ea30bfb55b2dc238d133cffb0b9c819fa2360da2c0b092f63382dc92e09b"
+      "chars": 8223,
+      "sha256": "f7dc1999243254dd98f4f01913bd55336ffdeee4f9929006d7de7645d7b45857"
     },
     {
       "file": "pj-prompt.glm-4.6.md",
-      "chars": 8076,
-      "sha256": "3d387c0e5faeedca0e3a4806ef3b0af7a9f9af0217a24ac3ece450d90eff5ac7"
+      "chars": 8291,
+      "sha256": "392f0a20ae6c270362294843d08cba3812a8d62fe25415a480d2667c3a51301e"
     },
     {
       "file": "pj-prompt.gpt-4o.md",
-      "chars": 8093,
-      "sha256": "83ec2668d291b85f02e3247f8c85fc01e926514ed79853e63b89f77ccf8c4336"
+      "chars": 8308,
+      "sha256": "d94f818713779e2ae90edea7c586354a9ff4644c9dea19b993c78b58a968d600"
     },
     {
       "file": "pj-prompt.gpt-5.md",
-      "chars": 8089,
-      "sha256": "73ddff577bb0a6785ae239d50947fe9cae798655d563015c876be85ec3debb89"
+      "chars": 8304,
+      "sha256": "898a495b6e2f4159649a5767dd5e36daef76d472473f2c75d23addd7cf6f9aa9"
     },
     {
       "file": "pj-prompt.grok-4.md",
-      "chars": 8072,
-      "sha256": "d91352d741428d802d10f8633dbbfa1f715ab1c40c521d465fb26c08b4f158e9"
+      "chars": 8287,
+      "sha256": "cc01fb216f12d5ddfe06fcb79f78b4026498d6bc88dae92c96dd98483956e652"
     },
     {
       "file": "pj-prompt.hunyuan-t1.md",
-      "chars": 8116,
-      "sha256": "9379c0af6314702ba8d354d95c8c17c0c4037549ce65bee5c4cfa193500c93b6"
+      "chars": 8331,
+      "sha256": "9550177b6d76ebd3aa070f5a0d98a4d599bc1d9e0d8d25662d69fec9ce076a2b"
     },
     {
       "file": "pj-prompt.kimi-k2.md",
-      "chars": 8111,
-      "sha256": "ac31372283d4673530dfd496c998e27a6d6dad85ae97d48a917fea92955ff39b"
+      "chars": 8326,
+      "sha256": "8c75563b925bce86ecc462f2d11d45bdeaedc6d80feaf0d246031a6930311c9c"
     },
     {
       "file": "pj-prompt.minimax-m2.md",
-      "chars": 8116,
-      "sha256": "3d204ba2eaca7b46a43fb8def58f0772963ef46688aefd7b51eb089bff3cc3d4"
+      "chars": 8331,
+      "sha256": "b50553665b72c713f9061e63296626048240e4dbd084bbdd1159ff599d0406eb"
     },
     {
       "file": "pj-prompt.o3.md",
-      "chars": 8077,
-      "sha256": "d043c91b0b00b340acb3072ad7034010cd377c1d713bb775bb3c24eba2f2d4f5"
+      "chars": 8292,
+      "sha256": "38c2c1c30a613c9ab37aaf4d2605b83f28428dfedeacfa9963eff29f2691b271"
     },
     {
       "file": "pj-prompt.qwen3-max.md",
-      "chars": 8091,
-      "sha256": "5d7f33cc959ec9e94ba06f7fcd06c35ffd14cdcccf14191be179ae8fdb79ad23"
+      "chars": 8306,
+      "sha256": "8e3fe5ac2184c5ee95bedf044f233afb438d01658b5118c7b5b8e6e6799de762"
     },
     {
       "file": "pj-prompt.template.md",
-      "chars": 8181,
-      "sha256": "723cf4d7274bb59bc8768180894fd9a7e9adf65b2f4789f6b583bbb7f5c9161b"
+      "chars": 8396,
+      "sha256": "0bece0c5c09aa77873b8288ada46e7b7b1b3fa8d8a414dc7e5cd9222aafbaa17"
     }
   ]
 }
