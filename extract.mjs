@@ -92,6 +92,64 @@ const MODEL_BRAND_NAMES = {
 
 function fail(msg) {
   console.error(`错误：${msg}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### pj-prompt 构建失败\n\n- 错误：${msg}\n`, "utf8");
+  }
+  process.exit(1);
+}
+
+function placeholderHits(text) {
+  const hits = [];
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const re = /\{\{[A-Z0-9_]*\}\}/g;
+    let m;
+    while ((m = re.exec(lines[i]))) {
+      hits.push({ line: i + 1, token: m[0], text: lines[i].trim() });
+    }
+  }
+  return hits;
+}
+
+const clip = (s, n = 100) => (s.length > n ? `${s.slice(0, n)}…` : s);
+
+function failReport({ opts, version, commit, stage, table, text }) {
+  const hits = placeholderHits(text);
+  const kinds = new Map();
+  for (const h of hits) kinds.set(h.token, (kinds.get(h.token) || 0) + 1);
+  const kindText = [...kinds].map(([t, n]) => `${t} ×${n}`).join(" · ");
+  const refText = opts.dir ? "本地目录" : opts.ref;
+  const rerun = "node extract.mjs --all --out-dir /tmp/disttest --ref main";
+
+  const lines = [];
+  lines.push("=== pj-prompt 构建失败 ===");
+  lines.push(`上游      ${REPO} @ ${refText}`);
+  lines.push(`版本      v${version}`);
+  if (commit) lines.push(`commit    ${commit.sha.slice(0, 7)} · ${commit.date} · ${commit.message}`);
+  lines.push(`变体      ${opts.variant}`);
+  lines.push(`阶段      ${stage}（${table}）`);
+  lines.push(`残留      ${hits.length} 处 · ${kindText}`);
+  hits.slice(0, 10).forEach((h, i) => {
+    lines.push(`  ${String(i + 1).padStart(2)}  第 ${h.line} 行  ${clip(h.text)}`);
+  });
+  if (hits.length > 10) lines.push(`      另有 ${hits.length - 10} 处未列出`);
+  lines.push(`处理      在 extract.mjs 的 ${table} 里为上面这些句子补对照，改完本地跑：`);
+  lines.push(`          ${rerun}`);
+  lines.push("结论      失败 → 未写出 dist、未 commit、未发版");
+  console.log(lines.join("\n"));
+
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const md = [];
+    md.push("### pj-prompt 构建失败", "");
+    md.push(`- 上游：\`${REPO}\` @ \`${refText}\` · **v${version}**`);
+    if (commit) md.push(`- 上游 commit：\`${commit.sha.slice(0, 7)}\` · ${commit.date} · ${commit.message}`);
+    md.push(`- 变体：\`${opts.variant}\` · 阶段：${stage}（\`${table}\`）`);
+    md.push(`- 残留：${hits.length} 处 · ${kindText}`);
+    for (const h of hits.slice(0, 20)) md.push(`  - 第 ${h.line} 行：\`${h.text.replace(/`/g, "'")}\``);
+    md.push(`- 处理：在 \`extract.mjs\` 的 \`${table}\` 里补这些句子的对照，改完本地 \`${rerun}\` 验一遍`);
+    md.push("- 结论：失败 → 未写出 dist、未 commit、未发版");
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, md.join("\n") + "\n", "utf8");
+  }
   process.exit(1);
 }
 
@@ -447,14 +505,18 @@ function writeAll(opts, merged, version, commit) {
     artifacts.push({ file, chars: text.length, sha256: sha256(text) });
   };
 
-  add("pj-prompt.template.md", merged);
-
   const neutral = genericize(merged);
-  if (neutral.includes("{{")) fail("generic 改写后仍有占位符，请更新 GENERIC_REWRITES");
-  add("pj-prompt.generic.md", neutral);
+  if (neutral.includes("{{")) {
+    failReport({ opts, version, commit, stage: "generic 改写", table: "GENERIC_REWRITES", text: neutral });
+  }
 
   const dev = genericDevize(merged);
-  if (dev.includes("{{")) fail("generic-dev 改写后仍有占位符，请更新 GENERIC_DEV_REWRITES");
+  if (dev.includes("{{")) {
+    failReport({ opts, version, commit, stage: "generic-dev 改写", table: "GENERIC_DEV_REWRITES", text: dev });
+  }
+
+  add("pj-prompt.template.md", merged);
+  add("pj-prompt.generic.md", neutral);
   add("pj-prompt.generic-dev.md", dev);
 
   const models = loadModels(opts);
@@ -544,7 +606,16 @@ async function main() {
   if (opts.model) out = renderIdentity(merged, opts.model);
   else if (opts.generic) {
     out = opts.genericDev ? genericDevize(merged) : genericize(merged);
-    if (out.includes("{{")) fail("genericize 后仍有未替换的占位符，请更新 GENERIC_REWRITES");
+    if (out.includes("{{")) {
+      failReport({
+        opts,
+        version,
+        commit,
+        stage: opts.genericDev ? "generic-dev 改写" : "generic 改写",
+        table: opts.genericDev ? "GENERIC_DEV_REWRITES" : "GENERIC_REWRITES",
+        text: out,
+      });
+    }
   }
 
   const outPath = opts.out
